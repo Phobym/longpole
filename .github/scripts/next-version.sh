@@ -4,7 +4,9 @@
 # Тегов нет — версия из app/package.json как есть.
 set -euo pipefail
 
-last="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)"
+# Старший тег, а не ближайший: на одном коммите их бывает два (упавший релиз
+# оставляет тег), и git describe тогда может вернуть младший.
+last="$(git tag --merged HEAD --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
 if [ -z "$last" ]; then
   node -p "require('./app/package.json').version"
   exit 0
